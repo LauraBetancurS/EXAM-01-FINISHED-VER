@@ -1,21 +1,30 @@
-const BookCard = ({ book, onLike, onRemove, onChangeStatus, onChangeNotes }) => {
+const BookCard = ({
+  book,
+  onLike,
+  onRemove,
+  onChangeStatus,
+  onChangeNotes,
+  onToggleEdit,
+  onChangeCustomTitle,
+}) => {
   const authors = Array.isArray(book.author_name)
     ? book.author_name.join(", ")
     : book.author_name;
 
+  const visibleTitle = book.customTitle || book.title;
+
   return (
     <>
-      <h1>{book.title}</h1>
+      <h1>{visibleTitle}</h1>
       <p>{authors}</p>
       <p>{book.first_publish_year}</p>
 
-    
       {onChangeStatus && (
         <div>
           <label>
             Estado de lectura:{" "}
             <select
-              value={book.status}                        
+              value={book.status}
               onChange={(e) => onChangeStatus(book.key, e.target.value)}
             >
               <option value="Pendiente">Pendiente</option>
@@ -31,7 +40,7 @@ const BookCard = ({ book, onLike, onRemove, onChangeStatus, onChangeNotes }) => 
           <label>
             Notas personales:
             <textarea
-              value={book.notes}                           
+              value={book.notes}
               onChange={(e) => onChangeNotes(book.key, e.target.value)}
               placeholder="Escribe tus apuntes..."
             />
@@ -39,7 +48,30 @@ const BookCard = ({ book, onLike, onRemove, onChangeStatus, onChangeNotes }) => 
         </div>
       )}
 
-     
+      {onToggleEdit && (
+        <div>
+          <button onClick={() => onToggleEdit(book.key)}>
+            {book.isEditing ? "Listo" : "Editar"}
+          </button>
+
+          {book.isEditing && onChangeCustomTitle && (
+            <div>
+              <label>
+                Título personal:
+                <input
+                  type="text"
+                  value={book.customTitle}
+                  onChange={(e) =>
+                    onChangeCustomTitle(book.key, e.target.value)
+                  }
+                  placeholder="Escribe tu título personalizado..."
+                />
+              </label>
+            </div>
+          )}
+        </div>
+      )}
+
       {onRemove ? (
         <button onClick={() => onRemove(book)}>Borrar</button>
       ) : (

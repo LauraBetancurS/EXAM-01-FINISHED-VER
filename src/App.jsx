@@ -8,33 +8,52 @@ function App() {
   const [search, setSearch] = useState("");
   const [likedbooks, setlikedbooks] = useState([]);
 
-  // 1) Like: add to favorites with extra fields, and remove from main list
   function handleLike(book) {
     setlikedbooks((prev) => {
-      
       if (prev.some((b) => b.key === book.key)) return prev;
-      return [...prev, { ...book, status: "Pendiente", notes: "" }];
+      return [
+        ...prev, 
+        { 
+          ...book, 
+          status: "Pendiente", 
+          notes: "",
+          customTitle: book.title,
+          isEditing: false
+        }
+      ];
     });
     setbooks((prev) => prev.filter((b) => b.key !== book.key));
   }
 
-  // 2) Remove: delete from favorites
   function handleRemove(book) {
     setlikedbooks((prev) => prev.filter((b) => b.key !== book.key));
-   
   }
 
- 
   function handleStatusChange(bookKey, newStatus) {
     setlikedbooks((prev) =>
       prev.map((b) => (b.key === bookKey ? { ...b, status: newStatus } : b))
     );
   }
 
-
   function handleNotesChange(bookKey, newNotes) {
     setlikedbooks((prev) =>
       prev.map((b) => (b.key === bookKey ? { ...b, notes: newNotes } : b))
+    );
+  }
+
+  function handleToggleEdit(bookKey) {
+    setlikedbooks((prev) =>
+      prev.map((b) =>
+        b.key === bookKey ? { ...b, isEditing: !b.isEditing } : b
+      )
+    );
+  }
+
+  function handleCustomTitleChange(bookKey, newTitle) {
+    setlikedbooks((prev) =>
+      prev.map((b) =>
+        b.key === bookKey ? { ...b, customTitle: newTitle } : b
+      )
     );
   }
 
@@ -60,12 +79,18 @@ function App() {
 
         <h1>Libros guardados</h1>
 
-        <BookCardList
-          books={likedbooks}
-          onRemove={handleRemove}
-          onChangeStatus={handleStatusChange}
-          onChangeNotes={handleNotesChange}
-        />
+        {likedbooks.length === 0 ? (
+          <p>No hay libros guardados aún.</p>
+        ) : (
+          <BookCardList
+            books={likedbooks}
+            onRemove={handleRemove}
+            onChangeStatus={handleStatusChange}
+            onChangeNotes={handleNotesChange}
+            onToggleEdit={handleToggleEdit}
+            onChangeCustomTitle={handleCustomTitleChange}
+          />
+        )}
       </div>
     </>
   );
