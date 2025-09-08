@@ -1,6 +1,6 @@
 import BookCard from "./bookCard.jsx";
 
-const BookCardList = ({ books, onLike, onRemove }) => {
+const BookCardList = ({ books, onLike, onRemove, onChangeStatus, onChangeNotes }) => {
   return (
     <>
       {books.map((book) => (
@@ -9,6 +9,8 @@ const BookCardList = ({ books, onLike, onRemove }) => {
           book={book}
           onLike={onLike}
           onRemove={onRemove}
+          onChangeStatus={onChangeStatus}
+          onChangeNotes={onChangeNotes}
         />
       ))}
     </>

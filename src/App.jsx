@@ -8,20 +8,34 @@ function App() {
   const [search, setSearch] = useState("");
   const [likedbooks, setlikedbooks] = useState([]);
 
-  // 1) Like: añade a favoritos y quita de la lista principal
+  // 1) Like: add to favorites with extra fields, and remove from main list
   function handleLike(book) {
     setlikedbooks((prev) => {
-      // Evita duplicados por key
+      
       if (prev.some((b) => b.key === book.key)) return prev;
-      return [...prev, book];
+      return [...prev, { ...book, status: "Pendiente", notes: "" }];
     });
     setbooks((prev) => prev.filter((b) => b.key !== book.key));
   }
 
-  // 2) Remove: borra de favoritos
+  // 2) Remove: delete from favorites
   function handleRemove(book) {
     setlikedbooks((prev) => prev.filter((b) => b.key !== book.key));
-    
+   
+  }
+
+ 
+  function handleStatusChange(bookKey, newStatus) {
+    setlikedbooks((prev) =>
+      prev.map((b) => (b.key === bookKey ? { ...b, status: newStatus } : b))
+    );
+  }
+
+
+  function handleNotesChange(bookKey, newNotes) {
+    setlikedbooks((prev) =>
+      prev.map((b) => (b.key === bookKey ? { ...b, notes: newNotes } : b))
+    );
   }
 
   const handleSearch = () => {
@@ -42,12 +56,16 @@ function App() {
         />
         <button onClick={handleSearch}>buscar</button>
 
-        {/* Lista principal: muestra botón "Me gusta" */}
         <BookCardList books={books} onLike={handleLike} />
 
-        <h1>libros en mi librería que me gustan</h1>
+        <h1>Libros guardados</h1>
 
-        <BookCardList books={likedbooks} onRemove={handleRemove} />
+        <BookCardList
+          books={likedbooks}
+          onRemove={handleRemove}
+          onChangeStatus={handleStatusChange}
+          onChangeNotes={handleNotesChange}
+        />
       </div>
     </>
   );
